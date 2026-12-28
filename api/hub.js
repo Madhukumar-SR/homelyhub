@@ -3,8 +3,8 @@ import mongoose from 'mongoose';
 import {randomBytes,scryptSync,timingSafeEqual,createHash} from 'node:crypto';
 import {properties} from '../lib/properties.js';
 import {quote,nightsBetween} from '../lib/booking.js';
-const app=express();app.disable('x-powered-by');app.use(express.json({limit:'8kb'}));
-const bookingSchema=new mongoose.Schema({code:{type:String,required:true},start:String,end:String,guests:Number,nights:Number,total:Number,createdAt:Date,owner:String,cancelled:{type:Boolean,default:false},traveller:{name:String,email:String,mobile:String,city:String,requests:String}},{_id:false});
+const app=express();app.disable('x-powered-by');app.use((req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()'});next()});app.use(express.json({limit:'8kb'}));
+const bookingSchema=new mongoose.Schema({code:{type:String,required:true},start:String,end:String,guests:Number,nights:Number,total:Number,createdAt:Date,owner:String,paymentStatus:{type:String,default:'demo-unpaid'},cancelled:{type:Boolean,default:false},traveller:{name:String,email:String,mobile:String,city:String,requests:String}},{_id:false});
 const calendarSchema=new mongoose.Schema({_id:String,nights:{type:[String],default:[]},bookings:{type:[bookingSchema],default:[]}},{versionKey:false});
 const Calendar=mongoose.models.Calendar||mongoose.model('Calendar',calendarSchema);let pending;
 async function connect(){if(!process.env.MONGODB_URI)throw Error('Database not configured');if(mongoose.connection.readyState===1)return;pending??=mongoose.connect(process.env.MONGODB_URI,{serverSelectionTimeoutMS:5000,maxPoolSize:5}).catch(e=>{pending=null;throw e});await pending;}
@@ -17,6 +17,8 @@ const Listing=mongoose.models.HubListing||mongoose.model('HubListing',new mongoo
 const admin=u=>!!u&&!!process.env.HUB_ADMIN_EMAIL&&u.email===process.env.HUB_ADMIN_EMAIL.toLowerCase();
 const clean=(v,n)=>typeof v==='string'&&v.trim().length<=n?v.trim():'';
 app.use(async(req,res)=>{res.set('Cache-Control','no-store');const action=req.query.action;try{
+if(action==='demoPayment'&&req.method==='POST'){const code=req.body?.code;if(typeof code!=='string'||!/^[a-f0-9]{48}$/.test(code)||req.body?.confirm!==true)return res.status(400).json({error:'Invalid demo payment confirmation.'});await connect();const result=await Calendar.updateOne({bookings:{$elemMatch:{code,cancelled:{$ne:true}}}},{$set:{'bookings.$.paymentStatus':'demo-paid'}});if(!result.matchedCount)return res.status(404).json({error:'Active reservation not found.'});return res.json({paymentStatus:'demo-paid',charged:0});}
+
 if(action==='reviews'&&req.method==='GET'){await connect();return res.json({reviews:await Review.find({propertyId:String(req.query.property||'')}).select('rating comment author createdAt -_id').limit(50).lean()});}
 if(['workspace','ticket','review','listing','moderate'].includes(action)){await connect();const u=await account(req);if(!u)return res.status(401).json({error:'Sign in first.'});const owner=String(u._id),b=req.body||{};
 if(action==='workspace'&&req.method==='GET')return res.json({admin:admin(u),tickets:await Ticket.find(admin(u)?{}:{owner}).select('-owner').limit(100).lean(),listings:await Listing.find(admin(u)?{}:{owner}).select('-owner').limit(100).lean()});
