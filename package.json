@@ -1,1 +1,25 @@
-{"name":"homelyhub","version":"1.0.0","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"dev":"vite","api":"node --env-file-if-exists=.env local-api.js","build":"vite build","test":"node --test"},"dependencies":{"express":"^5.1.0","mongoose":"^8.19.0","react":"^19.1.1","react-dom":"^19.1.1"},"devDependencies":{"vite":"^7.1.0","@vitejs/plugin-react":"^5.0.0"}}
+{
+  "name": "homelyhub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "api": "node --env-file-if-exists=.env local-api.js",
+    "build": "vite build",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongoose": "9.13.7",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0",
+    "@vitejs/plugin-react": "^5.0.0"
+  }
+}
