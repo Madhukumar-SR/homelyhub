@@ -1,4 +1,9 @@
 # HomelyHub
+
+## Live demo
+
+[Open live demo ↗](https://homelyhub-madhu.onrender.com)
+
 A MERN property-booking portfolio recreation, not the original EMERTXE internship submission. All property listings are fictional, with original illustrative SVG artwork. No real accommodation, payments, or guest personal data are collected.
 
 ## Stack
